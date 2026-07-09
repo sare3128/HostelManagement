@@ -42,10 +42,13 @@
                     <label>Category:</label>
                     <select id="category" required>
                         <option value="">-- Select Category --</option>
+                        <option value="rent">Rent amount</option>
+                        <option value="food">Food bill</option>
+                        <option value="travelling">Travelling</option>
                         <option value="maintenance">Maintenance</option>
-                        <option value="utilities">Utilities</option>
-                        <option value="staff">Staff Salary</option>
-                        <option value="supplies">Supplies</option>
+                        <option value="cleaning">Cleaning</option>
+                        <option value="power">Power bill</option>
+                        <option value="vegetables">Vegetables</option>
                         <option value="other">Other</option>
                     </select>
                 </div>
@@ -130,7 +133,7 @@
         }
         
         function displayCategoryBreakdown() {
-            const categories = ['maintenance', 'utilities', 'staff', 'supplies', 'other'];
+            const categories = ['rent', 'food', 'travelling', 'maintenance', 'cleaning', 'power', 'vegetables', 'other'];
             const tbody = document.getElementById('categoryList');
             
             let rows = categories.map(cat => {
