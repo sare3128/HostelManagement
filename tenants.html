@@ -73,6 +73,15 @@
     <script src="js/tenants.js"></script>
     
     <script>
+        if (typeof loadData === 'function') loadData();
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'hostelDataUpdated') {
+                loadData();
+                displayTenants();
+            }
+        });
+
         function displayTenants() {
             const tenants = getTenants();
             const tbody = document.getElementById('tenantsList');

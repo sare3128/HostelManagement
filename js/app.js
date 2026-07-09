@@ -15,9 +15,13 @@ function loadData() {
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      Object.assign(hostelData, parsed);
+      hostelData.tenants = Array.isArray(parsed.tenants) ? parsed.tenants : [];
+      hostelData.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+      hostelData.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+      hostelData.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
     } catch (error) {
       console.error('Failed to parse stored hostelData:', error);
+      localStorage.removeItem('hostelData');
     }
   }
 }
