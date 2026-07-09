@@ -13,7 +13,12 @@ const hostelData = {
 function loadData() {
   const saved = localStorage.getItem('hostelData');
   if (saved) {
-    Object.assign(hostelData, JSON.parse(saved));
+    try {
+      const parsed = JSON.parse(saved);
+      Object.assign(hostelData, parsed);
+    } catch (error) {
+      console.error('Failed to parse stored hostelData:', error);
+    }
   }
 }
 
@@ -34,7 +39,10 @@ function initApp() {
   console.log('App initialized with data:', hostelData);
 }
 
-// Call init on page load
+// Load data immediately so pages can use stored state before inline scripts run
+loadData();
+
+// Call init on page load if needed
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
 } else {

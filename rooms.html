@@ -62,6 +62,19 @@
     <script src="js/tenants.js"></script>
     
     <script>
+        if (typeof loadData === 'function') loadData();
+
+        function refreshRooms() {
+            if (typeof loadData === 'function') loadData();
+            displayRooms();
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'hostelDataUpdated') {
+                refreshRooms();
+            }
+        });
+
         function displayRooms() {
             const tenants = getTenants();
             const grid = document.getElementById('roomsGrid');
@@ -91,7 +104,7 @@
             `).join('');
         }
         
-        displayRooms();
+        refreshRooms();
     </script>
 </body>
 </html>

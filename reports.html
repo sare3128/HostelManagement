@@ -112,6 +112,21 @@
     <script src="js/reports.js"></script>
     
     <script>
+        if (typeof loadData === 'function') loadData();
+
+        function refreshReports() {
+            if (typeof loadData === 'function') loadData();
+            displayExpenses();
+            displayCategoryBreakdown();
+            updateSummary();
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'hostelDataUpdated') {
+                refreshReports();
+            }
+        });
+
         function displayExpenses() {
             const expenses = getExpenses();
             const tbody = document.getElementById('expensesList');
@@ -184,9 +199,7 @@
             updateSummary();
         });
         
-        displayExpenses();
-        displayCategoryBreakdown();
-        updateSummary();
+        refreshReports();
     </script>
 </body>
 </html>

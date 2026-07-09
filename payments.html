@@ -87,16 +87,20 @@
     <script src="js/reports.js"></script>
     
     <script>
-        // Ensure we have the latest data loaded before populating selects
         if (typeof loadData === 'function') loadData();
+
+        // Ensure we have the latest data loaded before populating selects
+        function refreshData() {
+            if (typeof loadData === 'function') loadData();
+            loadTenants();
+            displayPayments();
+            updateSummary();
+        }
 
         // Listen for datastore updates from other pages/tabs and refresh UI
         window.addEventListener('storage', function(e) {
             if (e.key === 'hostelDataUpdated') {
-                if (typeof loadData === 'function') loadData();
-                loadTenants();
-                displayPayments();
-                updateSummary();
+                refreshData();
             }
         });
 
@@ -157,9 +161,7 @@
         const today = new Date();
         document.getElementById('month').valueAsDate = today;
         
-        loadTenants();
-        displayPayments();
-        updateSummary();
+        refreshData();
     </script>
 </body>
 </html>

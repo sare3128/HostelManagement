@@ -89,6 +89,8 @@
     <script src="js/reports.js"></script>
     
     <script>
+        if (typeof loadData === 'function') loadData();
+
         function updateDashboard() {
             const summary = getDashboardSummary();
             document.getElementById('totalTenants').textContent = summary.totalTenants;
