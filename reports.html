@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Expenses - Hostel Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <style>
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        button { padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0b7dda; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f5f5f5; font-weight: bold; }
+        .form-section { background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .summary-row { font-weight: bold; background: #f0f0f0; }
+        .positive { color: green; }
+        .negative { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reports & Expenses Management</h1>
+        
+        <div class="form-section">
+            <h2>Add Expense</h2>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label>Description:</label>
+                    <input type="text" id="description" placeholder="Enter expense description" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹):</label>
+                    <input type="number" id="expenseAmount" placeholder="Enter amount" required>
+                </div>
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select id="category" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="utilities">Utilities</option>
+                        <option value="staff">Staff Salary</option>
+                        <option value="supplies">Supplies</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <button type="submit">Add Expense</button>
+                <button type="button" onclick="location.href='dashboard.html'">Back to Dashboard</button>
+            </form>
+        </div>
+
+        <h2>Financial Summary</h2>
+        <table>
+            <tr>
+                <th>Metric</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>Total Collected Revenue</td>
+                <td class="positive">₹<span id="summaryCollected">0</span></td>
+            </tr>
+            <tr>
+                <td>Total Expenses</td>
+                <td class="negative">₹<span id="summaryExpenses">0</span></td>
+            </tr>
+            <tr class="summary-row">
+                <td>Net Profit</td>
+                <td id="summaryProfit">₹0</td>
+            </tr>
+        </table>
+
+        <h2>Expense History</h2>
+        <table id="expensesTable">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="expensesList">
+                <tr><td colspan="5">No expenses recorded yet</td></tr>
+            </tbody>
+        </table>
+
+        <h2>Expenses by Category</h2>
+        <table id="categoryTable">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+            <tbody id="categoryList">
+                <tr><td colspan="2">No expenses recorded yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/payments.js"></script>
+    <script src="js/reports.js"></script>
+    
+    <script>
+        function displayExpenses() {
+            const expenses = getExpenses();
+            const tbody = document.getElementById('expensesList');
+            
+            if (expenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">No expenses recorded yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = expenses.map(e => `
+                <tr>
+                    <td>${e.description}</td>
+                    <td>${e.category}</td>
+                    <td>₹${e.amount.toLocaleString()}</td>
+                    <td>${new Date(e.date).toLocaleDateString()}</td>
+                    <td><button onclick="deleteExpense('${e.id}')" style="background: #f44336; padding: 5px 10px; font-size: 12px;">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function displayCategoryBreakdown() {
+            const categories = ['maintenance', 'utilities', 'staff', 'supplies', 'other'];
+            const tbody = document.getElementById('categoryList');
+            
+            let rows = categories.map(cat => {
+                const expenses = getExpensesByCategory(cat);
+                const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+                return total > 0 ? `<tr><td>${cat}</td><td>₹${total.toLocaleString()}</td></tr>` : '';
+            }).join('');
+            
+            if (!rows) {
+                tbody.innerHTML = '<tr><td colspan="2">No expenses recorded yet</td></tr>';
+            } else {
+                tbody.innerHTML = rows;
+            }
+        }
+        
+        function updateSummary() {
+            document.getElementById('summaryCollected').textContent = getTotalCollected().toLocaleString();
+            document.getElementById('summaryExpenses').textContent = getTotalExpenses().toLocaleString();
+            const profit = calculateProfit();
+            const profitElement = document.getElementById('summaryProfit');
+            profitElement.textContent = '₹' + profit.toLocaleString();
+            profitElement.className = profit >= 0 ? 'positive' : 'negative';
+        }
+        
+        function deleteExpense(id) {
+            if (confirm('Delete this expense?')) {
+                const index = hostelData.expenses.findIndex(e => e.id === parseInt(id));
+                if (index !== -1) {
+                    hostelData.expenses.splice(index, 1);
+                    saveData();
+                    displayExpenses();
+                    displayCategoryBreakdown();
+                    updateSummary();
+                }
+            }
+        }
+        
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const description = document.getElementById('description').value;
+            const amount = document.getElementById('expenseAmount').value;
+            const category = document.getElementById('category').value;
+            
+            addExpense(description, amount, category);
+            this.reset();
+            displayExpenses();
+            displayCategoryBreakdown();
+            updateSummary();
+        });
+        
+        displayExpenses();
+        displayCategoryBreakdown();
+        updateSummary();
+    </script>
+</body>
+</html>
