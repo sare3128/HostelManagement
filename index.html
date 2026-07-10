@@ -97,27 +97,17 @@
         <form id="loginForm">
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="username" placeholder="Enter username" value="admin" required>
+                <input type="text" id="username" placeholder="Enter username" value="Sarenagendra" required>
             </div>
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" id="password" placeholder="Enter password" value="admin" required>
+                <input type="password" id="password" placeholder="Enter password" value="Sare1234@" required>
             </div>
             <button type="submit">Login</button>
             <button type="button" class="demo-btn" onclick="demoLogin()">Demo Login</button>
         </form>
 
-        <div class="info">
-            <strong>Demo Credentials:</strong><br>
-            Username: admin<br>
-            Password: admin<br><br>
-            <strong>Features:</strong>
-            ✓ Manage Tenants & Rooms<br>
-            ✓ Track Payments & Collections<br>
-            ✓ Monitor Expenses & Profit<br>
-            ✓ Generate Reports<br>
-            ✓ Backup & Restore Data
-        </div>
+       
     </div>
 
     <script>
@@ -133,12 +123,12 @@
             const password = document.getElementById('password').value;
             
             // Simple demo authentication
-            if (username === 'admin' && password === 'admin') {
+            if (username === 'Sarenagendra' && password === 'Sare1234@') {
                 sessionStorage.setItem('isLoggedIn', 'true');
                 sessionStorage.setItem('username', username);
                 window.location.href = 'dashboard.html';
             } else {
-                alert('Invalid credentials! Use: admin / admin');
+                alert('Contact Nagendra');
             }
         });
 
